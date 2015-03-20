@@ -21,7 +21,7 @@
 
 感知子系统处理由各种传感器获得的信息，以确定运动计划和控制子系统所需的参数。这些参数包括道路坐标，障碍物的位置和障碍物的速度，人行横道位置，车道标记的位置等。实际上，感知子系统确切的输出还取决于AGV所导航的环境类型。如表1所示，输出的环境越非结构化，输出的个数（和复杂度）越高。
 
-【表1 不同类型环境下知觉子系统的输出】
+【表1 不同类型环境下感知子系统的输出】
 
 例如，在（高度非结构化的）城市交通，感知子系统非常复杂，需要检测不同类型的对象，并将它们分类，同时跟踪它们，并预测其将来位置。当然，一个完全可操作的AGV应当能够在包括城市在内的大多数环境中进行导航，因此它需要确定所有的参数。
 
@@ -87,4 +87,114 @@ r = NCIO/ NO, NO = NIO – NNIO.
 实时性对AGV感知（控制）算法来说很关键，因此我们还考察了
 计算结果所需的时间信息。另外，我们还考察了AGV操作的速度，这取决于包括总计算耗时在内的多个因素。
 
-在该表中可以看出，只有少数原型车实现了多类对象的检测、跟踪和分类。在多数情况下，仅执行检测和跟踪或分类中的一个，甚至还有一个将障碍物从道路中分离出来的简单分类方式。此外，有的集中于实现车辆的实时功能（在精度和计算时间之间折衷），而有的则提出并测试了一些仍需要优化（以及可能的简化，从而影响它们的性能）才能达到实时性的新的算法。尽管差异很多，这些方案有一个共同点：都在跟踪算法中使用到了（扩展或线性）卡尔曼滤波器（在执行跟踪的所有方案中都涉及了），而支持向量机是普遍使用的分类方法（s涉及多对象分类的4个解决方案中有3个），特别的是，文献2采用了HOG作为生成特征向量（描述向量）的主要方法。
+在该表中可以看出，只有少数原型车实现了多类对象的检测、跟踪和分类。在多数情况下，仅执行检测和跟踪或分类中的一个，甚至还有一个将障碍物从道路中分离出来的简单分类方式。此外，有的集中于实现车辆的实时功能（在精度和计算时间之间折衷），而有的则提出并测试了一些仍需要优化（以及可能的简化，从而影响它们的性能）才能达到实时性的新的算法。尽管差异很多，这些方案有一个共同点：都在跟踪算法中使用到了（扩展或线性）卡尔曼滤波器（在执行跟踪的所有方案中都涉及了），而支持向量机是普遍使用的分类方法（涉及多对象分类的4个解决方案中有3个），特别的是，文献2采用了HOG作为生成特征向量（描述向量）的主要方法。
+
+
+Talos[4](#reference)是在（2007年）DARPA城市挑战赛的参赛原型车，它的感知系统由多个CPU协作完成，分以下部分：车道检测（基于摄像头和数字地图），快速车辆检测器（基于雷达），障碍检测器（基于激光雷达,LIDAR）和危险检测器（基于激光雷达,LIDAR），其中危险检测器用于检测道路上的颠簸和坑。车道检测模块采用匹配滤波器来确定车道的方向、随机样本一致算法（random sample consensus algorithm,RANSAC）来选择车道中心线。障碍物检测和跟踪模块囊括了来自12个平面的和1个3维的激光雷达的数据。首先，地平面的识别从在找出同一平面上的点开始，接着根据其建立非参数地面模型，基于可接受的最大道路斜坡参数排除那些不正确的候选平面（如汽车顶部平面）。基于对地平面的先验知识，那些在地平面上面的区域被认为是障碍物点，这些区域产生的镭射器数据最小。聚类算法将相邻障碍物点的数据组合，得到一个障碍物。为了跟踪障碍物，来自新数据帧的障碍物基于考察新、旧数据帧障碍物间重叠区域的投票策略与以往的障碍物关联起来。障碍物速度估计采用了卡尔曼滤波器，从而将静止(stationary)、慢速和快速移动的障碍物分离开来。如前所述，这种方法基于相对简单的，但稳定(robust)的算法，它考虑到用于感知和控制系统实现的实时性以实时（最大车速为40公里/小时）。【allow for 考虑到; 体谅;允许有; 留出】
+
+在[13](#reference)中描述了一个更复杂的感知子系统，主要关注了多种对象的分类。该算法由斯坦福车道收集数据库测试验证，但是它是实时的，在道路上只有障碍物时，它可以实时工作于一个8核的计算机上。检测是通过使用连接组件算法（connected components algorithm）进行分割、洪水填充算法（flood fill algorithm）进行聚类完成的。跟踪模块使用了卡尔曼滤波器，其中数据关联是基于距离实现的。
+【boost可能是锐化的意思，查名词表】【version为转换之意思，不是版本】
+分类是基于boosting的方法，使用了两次，对于两个分类器：一个分段的和一个整体的跟踪分类器。boosting采用了Gentle Boost的版本。用于track classifier的描述参数包括速度和物体（相对于轨道形心）的加速度，而分段分类器的描述参数包括HOG【此处涉及很多专业名词，待改进翻译】。最后这两个分类器被组合成一个单一的采用不同转换的离散贝叶斯滤波器的分类器。这些转换考虑了对数为奇数的分段和整体的分类器。正如原文所示，*增强分立贝叶斯过滤器(augmented discrete Bayes filter,ADBF)*获得了最好的结果。综合考虑到所有三类对象（汽车，行人和自行车）的精度达到了97.5％，而仅采用分段分类器只达到了93.0％的精度[13]。
+同样可以从表II总结的数据看出，通常意义上说，在多个类的对象进行良好精度的分类的目的驱动下，过去几年的实现方法增加了算法的复杂性。增加的复杂性使得实时性成为一个挑战，即便使用多个处理器时也是如此。事实上，在很多我翻阅的论文中，研究主要集中在算法的精度的提高上，而实施和复杂度优化都作为后续工作而遗留着。
+
+#V. 结论#
+
+在本文中，我们综述了AGV中使用的感知算法，主要关注了对象/障碍物探测，跟踪和分类算法。留给这些算法的挑战是非常艰巨的，因为事实上在AGV导航的环境 - 诸如在城市交通的情况下 - 这是非常非结构化的，算法必须迅速执行，以便满足高速的导航中高精度和鲁棒性的要求。为实现精度和鲁棒性的要求，测试了很多的算法，而它们的复杂性呈现增长的趋势。而在某些情况下，精度要求可能是95％以上，因此为了
+增加鲁棒性、对所有交通场景和天气条件保持非常高的精度、同时缩短执行时间，未来还有较大空间去研究。另一个尚未解决的问题是检测、分类和预测在交叉路口将进入路段的行人、骑车和汽车的移动。此外，考虑到传感器进化的趋势[12](#reference)，我们可以预见，在未来，摄像头和激光雷达更多的时候将会被一起使用（互补），并且在AGV成为产品之前，我们很有可能将看到许多感知算法将在量产车的驾驶辅助系统中使用，如AEB。
+
+【allow翻译成满足，而不是允许，can可能，可以】
+
+<a name='reference'></a>
+#参考文献#
+
+[1] T. C. Folsom, “Energy and autonomous urban land vehicles“, IEEE
+Technology and Society Magazine, pp. 28-38, summer 2012
+[2] T. Luettel, M. Himmelshach, H-J Wuensche, “Autonomous Ground
+Vehicles - Concepts and a path to the future“, Proceedings of the IEEE,
+Centennial Issue, May 2012
+[3] N. Suganuma and T. Uozumi, “Development of an autonomous vehicle -
+System overview of test ride vehicle in the Tokyo Motor Show 2011“,
+Proceedings of the SICE Annual Conf., pp. 215-218, Japan, Aug. 2012
+[4] J. Leonard, J. How, S. Teller et al., “A perception-driven autonomous
+urban vehicle“, Journal of Field Robotics, Special Issue: Special Issue
+on the 2007 DARPA Urban Challenge, Part III, Vol. 25, Issue 10, pp.
+727–774, Oct. 2008
+[5] S.A. Beiker, “Legal aspects of autonomous driving“, Santa Clara Law
+Review 1145, Vol. 52, No. 4, pp. 1145-1156, 2012
+[6] KPMG llp & CAR (Center for Automotive Research): “Self-driving
+cars: The next revolution”, On-line Report,
+https://www.kpmg.com/US/en/IssuesAndInsights/ArticlesPublications/D
+ocuments/self-driving-cars-next-revolution.pdf, 2012
+[7] E. Guizzo, T. Deyle, “Robotics trends for 2012“, IEEE Robotics and
+Automation Magazine, pp. 119-123, 2012
+[8] L.B. Cremean, T.B. Foote et al., “Alice: An information-rich
+autonomous vehicle for high-speed desert navigation“, Journal of Field
+Robotics, Special Issue: Special Issue on the DARPA Grand Challenge,
+Part 2, Vol. 23, Issue 9, pp. 777–810, Sept. 2006
+[9] C. Rouff, M. Hinchey, “Experience from the DARPA urban challenge“,
+ISBN 978-0-85729771-6, Springer-Verlag London Ltd., 2012
+[10] D. Bigman, “Driverless Cars Coming To Showrooms By 2020”, Says
+Nissan CEO Carlos Ghosn, Forbes On-line,
+http://www.forbes.com/sites/danbigman/2013/01/14/driverless-carscoming-to-showrooms-by-2020-says-nissan-ceo-carlos-ghosn/,
+Jan.
+2013
+[11] E. Guizo, “How Google self driving cars work,
+http://spectrum.ieee.org/automaton/robotics/artificial-intelligence/howgoogle-self-driving-car-works,
+Oct. 2011
+[12] C. Ilas, "Electronic Sensing Technologies for Autonomous Ground
+Vehicles: A Review ", in print, ATEE 2013.
+[13] A. Teichman, J. Levinson and S. Thrun, “Towards 3D object
+recognition via classification of arbitrary object tracks”, IEEE Intl. Conf.
+on Robotics and Automation (ICRA), pp. 4034 - 4041, May 2011
+[14] A. Yilmaz, O. Javed and M. Shah, “Object tracking: A survey”, ACM
+Computing Surveys, Vol. 38, No. 4, Article 13, Dec. 2006
+[15] A. Moegelmose, M.Manubhai Trivedi, T. B. Moeslund, “Vision-Based
+Traffic Sign Detection and Analysis for Intelligent Driver Assistance
+Systems: Perspectives and Survey”, IEEE Transactions on Intelligent
+Transportation Systems, vol. 13, no 4, Dec. 2012, pp. 1484-1497
+[16] T. Fletcher, "Support Vector Machines Explained", Tutorial Paper,
+2009, on-line http://sutikno.blog.undip.ac.id
+[17] N. Dalal and B. Triggs, “Histograms of oriented gradients for human
+detection”, Intl. Conf. on Computer Vision & Pattern Recognition
+(CVPR '05) Vol. 1, pp. 886--893, 2005
+[18] M. Himmelsbach, A. Müller, T. Lüttel, and H.J. Wünsche, "Lidar-based
+3d object perception", In Proceedings of 1st International Workshop on
+Cognition for Technical Systems, 2008
+[19] J. Choi, J. Lee, D. Kim, G. Soprani, P. Cerri, “Environment-detectionand-mapping
+algorithm for autonomous driving in rural or off-road
+environment“, IEEE TRANSACTIONS ON INTELLIGENT
+TRANSPORTATION SYSTEMS, Vol. 13, No. 2, pp. 974-982, June 2012
+[20] A. Ess, K. Schindler, B. Leibe, and L. Van Gool, "Object detection and
+tracking for autonomous navigation in dynamic environments", The
+International Journal of Robotics Research, 29(14), pp. 1707-1725,
+2010
+[21] D.Z. Wang, I. Posner, and P. Newman, "What could move? Finding
+cars, pedestrians and bicyclists in 3D laser data", In Robotics and
+Automation (ICRA), 2012 IEEE International Conference on, pp. 4038-
+4044. IEEE..
+[22] N. Chakraborty and R. S. Patel, “Intelligent agents and autonomous cars
+: A case study”, Intl. Journal of Engineering Research & Technology
+(IJERT) Vol. 2 Issue 1, pp.1-7, Jan. 2013
+[23] B. A. Esteves, P. T. Megda and M. Becker, “Autonomous embedded
+navigation system-detection, classification and trajectory prediction of
+obstacles in urban environments based on laser sensor data and Kalman
+filter”, ABCM Symposium Series in Mechatronics, vol. 5, pp. 1032-
+1041, 2012
+[24] L. Chen, Q. Li; M. Li, L. Zhang and Q. Mao, “Design of a multi-sensor
+cooperation travel environment perception system for autonomous
+vehicle”, Open Access Sensors, Vol. 12,pp. 12386-12404, 2012
+[25] R. Dominguez, E. Onieva et al., “LIDAR based perception solution for
+autonomous vehicles“, Proceedings of 11th Intl. Conf. on Intelligent
+Systems Design and Applications, pp. 790-795, Spain, Nov. 2011
+[26] C.Fernandez, M Gavilan et al., “Free space and speed humps detection
+using Lidar and vision for urban autonomous navigation“, Proceedings
+of Intelligent Vehicles Symposium, pp. 698-703, Spain, 2012
+[27] C. Urmson, C. Baker et. al., “Autonomous driving in traffic: Boss and
+the urban challenge“, Artificial Intelligence (AI) Magazine, Vol 30, No
+2, pp. 17-29, 2012
+[28] M. Luber, K. O. Arras and C. Plagemann, W. Burgard, “Classifying
+dynamic objects. An unsupervised learning approach”, Autonomous
+Robots, Vol. 26, Issue 2-3, pp. 141-151, April 2009
+[29] L. Spinello, R. Triebel and R. Siegwar, “Multiclass multimodal
+detection and tracking in urban environments “,The Intl. Journal of
+Robotics Research , vol. 29, no. 12, pp. 1498-1515, Oct. 2010 
