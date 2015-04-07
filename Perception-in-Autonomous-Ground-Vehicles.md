@@ -1,4 +1,8 @@
 
+地面自动驾驶车感知技术综述
+Electronics, Computers and Artificial Intelligence (ECAI), 2013 International Conference on
+27-29 June 2013 【中国计算机学会推荐国际学术会议（人工智能与模式识别）B类会议】
+
 摘要 - 感知技术是地面自主车辆（autonomous ground vehicles-AGV）中最重要的系统之一， 本文综述了其目前的方法、挑战、目标、结构和趋势 。通过过去的五年中各文献展示的实施方案可以看出这项技术的演变，并确定未来研究中的主要领域。
 
 关键词：地面自主车辆，控制系统，感知，感知算法，目标检测，跟踪，分类
