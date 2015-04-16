@@ -1,38 +1,18 @@
 
-自动驾驶相关关键字：
+已暂停同步更新，相关研究成果在毕业设计完成（6月末）后选择性公开
 
-自动驾驶汽车 Autonomous vehicles,automated driving,Autonomous car,Self-piloting automobile
-无人驾驶汽车 driverless car
-车道检测，车道识别 Road detection, Lane detection, Lane boundary detection
-障碍检测 Border dectection, vehicle detection,Obstacles Detection
-
-常用链接：
+常用链接
 
  * 教务处毕业设计安排 http://teach.dlut.edu.cn/ONEWS.asp?id=4422 
- * 项目中遇到的问题: https://github.com/baidut/ITS/issues/
- * 完成情况：https://github.com/baidut/ITS/milestones?with_issues=no
- * 项目周报：https://github.com/baidut/ITS/issues/1 
- * 工程源码进度：https://github.com/baidut/ITS/commits/master
- * 论文终稿下载：尚未完成
- * OpenCV源代码 https://github.com/vinjn/opencv-2-cookbook-src
+ * 项目中遇到的问题 https://github.com/baidut/ITS/issues/
+ * 完成情况 https://github.com/baidut/ITS/milestones?with_issues=no
+ * 已完成 https://github.com/baidut/ITS/issues?q=is%3Aissue+is%3Aclosed
+ * 项目周报 https://github.com/baidut/ITS/issues/1 
+ * 工程源码进度 https://github.com/baidut/ITS/commits/master
+ * 文献翻译 https://github.com/baidut/ITS/issues/5
 
-
-进度
-----
-
-已完成：
-
- * 资料检索
- * 文献翻译
- * 方案选取
- * 开发语言选择
- * 环境搭建
- * 初步实验
-
-未完成：
-
-
-将来:
+<!-- 
+TODO
 
  * 发布译文到CSDN 
  * 拜访于仕琪
@@ -46,3 +26,4 @@
 >IEEE Transactions on Image Processing、 
 >IEEE Transactions on Systems, Man, and Cybernetics: Part B、Signal Processing
 >和《模式识别与人工智能》等杂志的审稿人。
+ -->

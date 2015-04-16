@@ -14,3 +14,6 @@
 <tr><td>RSU</td><td>Road-side Unit</td><td>路侧设备</td></tr>
 <tr><td>OBU</td><td>On-Board Unit</td><td>车载设备</td></tr>
 </table>
+
+    AGV 地面自主车辆（autonomous ground vehicles，AGVs）
+    DARPA 国防高级研究计划局（Defense Advanced Research Projects Agency）
