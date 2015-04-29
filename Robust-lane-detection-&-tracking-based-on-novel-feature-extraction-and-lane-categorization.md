@@ -6,6 +6,9 @@
 
 Acoustics, Speech and Signal Processing (ICASSP), 2014 IEEE International Conference on 4-9 May 2014【C类会议】
 
+Umar Ozgunalp 和 Naim Dahnoun
+布里斯托大学 电气与电子工程系
+
 <a href='#reference'>查看参考文献</a>
 
 摘要——本论文引入了一个健壮的车道检测和追踪算法，该算法可以应对复杂的场景，并减少阈值变化的影响。在车道特征提取中，我们在*对称局部阈值方法（symmetrical local threshold,SLT）*上进行了扩展，从而改善特征图，并获得方向信息。紧接着在创建Hough累加器时，利用前面得到的方向信息减少了计算复杂度（约60倍），取得了一个更加清晰的累加器。通过在Hough累加器上附加一个掩码来进行左右车道分类，从而降低了计算复杂度和对阈值的敏感度。为了对新的特征图的效果进行量化，我们使用了来自RoMa数据集的地面实况车道标线。对比SLT方法，最优正确正值点
